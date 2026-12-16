@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#030304">
 <title>NevedatTiger</title>
 
@@ -21,7 +21,6 @@
     --background: #030304;
     --foreground: #fff;
     --accent: #ff4050;
-    --muted: rgba(255,255,255,.48);
     --mono: "DM Mono", monospace;
     --sans: "Manrope", sans-serif;
 }
@@ -56,7 +55,7 @@ button, a {
 .backdrop {
     position: fixed;
     inset: 0;
-    z-index: -5;
+    z-index: 0;
     overflow: hidden;
     background: #030304;
 }
@@ -66,6 +65,7 @@ button, a {
     inset: -2%;
     width: 104%;
     height: 104%;
+    display: block;
     object-fit: cover;
     object-position: center;
     background: #030304;
@@ -77,12 +77,12 @@ button, a {
 .dark-overlay {
     position: fixed;
     inset: 0;
-    z-index: -4;
+    z-index: 1;
     pointer-events: none;
     background: linear-gradient(
         180deg,
         rgba(0,0,0,.18),
-        rgba(0,0,0,.02) 42%,
+        rgba(0,0,0,.02) 40%,
         rgba(0,0,0,.36)
     );
 }
@@ -90,7 +90,7 @@ button, a {
 .vignette {
     position: fixed;
     inset: 0;
-    z-index: -3;
+    z-index: 2;
     pointer-events: none;
     box-shadow: inset 0 0 180px 55px rgba(0,0,0,.46);
 }
@@ -364,7 +364,6 @@ button, a {
     display: grid;
     place-items: center;
     margin-bottom: 18px;
-    animation: avatarFloat 5s ease-in-out infinite;
 }
 
 .avatar-image {
@@ -627,7 +626,6 @@ footer {
     display: flex;
     align-items: center;
     gap: 12px;
-    text-align: right;
 }
 
 .visit-label {
@@ -658,6 +656,7 @@ footer {
 
 .counterapi {
     display: block;
+    min-height: 22px;
 }
 
 body.entered .topbar {
@@ -902,7 +901,17 @@ body.entered footer {
 <body>
 
 <div class="backdrop">
-    <video id="wallpaper" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <video
+        id="wallpaper"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+        aria-hidden="true"
+    >
+        <source src="./assets/wallpaper-web.mp4" type="video/mp4">
+    </video>
 </div>
 
 <div class="dark-overlay"></div>
@@ -1003,8 +1012,8 @@ body.entered footer {
             noCss="true"
             noIcon="true"
             noLink="true"
-            noFormatting="true"
-        >3000</div>
+            style="min-height:22px"
+        >3,000</div>
     </section>
 </footer>
 
@@ -1014,5 +1023,6 @@ body.entered footer {
 
 <script src="https://counterapi.com/c.js?ns=nevedattiger-personal-hub" async></script>
 <script src="script.js"></script>
+
 </body>
 </html>
