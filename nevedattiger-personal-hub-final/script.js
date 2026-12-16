@@ -10,18 +10,6 @@ const visitCount = document.getElementById("visitCount");
 const counterStatus = document.getElementById("counterStatus");
 
 let entered = false;
-let wallpaperIndex = 0;
-let wallpaperFallbackTimer;
-let counterStatusTimer;
-
-const wallpaperSources = [
-    "https://cdn.jsdelivr.net/gh/Atruegamingfox/vercelapp@main/nevedattiger-personal-hub-final/assets/wallpaper-web.mp4",
-    "https://raw.githubusercontent.com/Atruegamingfox/vercelapp/main/nevedattiger-personal-hub-final/assets/wallpaper-web.mp4",
-    "assets/wallpaper-web.mp4",
-    "/assets/wallpaper-web.mp4",
-    "/nevedattiger-personal-hub-final/assets/wallpaper-web.mp4",
-    "nevedattiger-personal-hub-final/assets/wallpaper-web.mp4"
-];
 
 function setPlayingUI() {
     if (musicButton) {
@@ -50,11 +38,23 @@ function playMusic() {
 
     song.volume = 1;
 
-    const playPromise = song.play();
+    const promise = song.play();
 
-    if (playPromise) {
-        playPromise.then(setPlayingUI).catch(setPausedUI);
+    if (promise) {
+        promise.then(setPlayingUI).catch(setPausedUI);
     }
+}
+
+function startWallpaper() {
+    if (!wallpaper) return;
+
+    wallpaper.muted = true;
+    wallpaper.defaultMuted = true;
+    wallpaper.autoplay = true;
+    wallpaper.loop = true;
+    wallpaper.playsInline = true;
+
+    wallpaper.play().catch(() => {});
 }
 
 function enterSite(event) {
@@ -121,88 +121,32 @@ if (song) {
     song.addEventListener("play", setPlayingUI);
     song.addEventListener("pause", setPausedUI);
     song.addEventListener("ended", setPausedUI);
-
     song.addEventListener("error", setPausedUI);
 }
 
-function loadWallpaper(index) {
-    if (!wallpaper || index >= wallpaperSources.length) return;
-
-    wallpaperIndex = index;
-
-    if (wallpaperFallbackTimer) {
-        clearTimeout(wallpaperFallbackTimer);
-    }
-
-    wallpaper.muted = true;
-    wallpaper.defaultMuted = true;
-    wallpaper.autoplay = true;
-    wallpaper.loop = true;
-    wallpaper.playsInline = true;
-
-    wallpaper.src = wallpaperSources[index];
-    wallpaper.load();
-
-    const playPromise = wallpaper.play();
-
-    if (playPromise) {
-        playPromise.catch(() => {});
-    }
-
-    wallpaperFallbackTimer = window.setTimeout(() => {
-        if (
-            wallpaperIndex === index &&
-            wallpaper.readyState < HTMLMediaElement.HAVE_CURRENT_DATA
-        ) {
-            loadWallpaper(index + 1);
-        }
-    }, 12000);
-}
-
-function startWallpaper() {
-    if (!wallpaper) return;
-
-    if (!wallpaper.src || wallpaperIndex >= wallpaperSources.length) {
-        loadWallpaper(0);
-        return;
-    }
-
-    wallpaper.play().catch(() => {});
-}
-
 if (wallpaper) {
-    wallpaper.addEventListener("error", () => {
-        if (wallpaperIndex < wallpaperSources.length - 1) {
-            loadWallpaper(wallpaperIndex + 1);
-        }
-    });
-
-    wallpaper.addEventListener("loadeddata", () => {
-        if (wallpaperFallbackTimer) {
-            clearTimeout(wallpaperFallbackTimer);
-        }
-
-        wallpaper.play().catch(() => {});
-    });
-
     wallpaper.addEventListener("canplay", () => {
         wallpaper.play().catch(() => {});
     });
 
+    wallpaper.addEventListener("error", () => {
+        console.error("Wallpaper could not be loaded. Check assets/wallpaper-web.mp4");
+    });
+
     document.addEventListener("visibilitychange", () => {
         if (!document.hidden && wallpaper.paused) {
-            wallpaper.play().catch(() => {});
+            startWallpaper();
         }
     });
 
-    loadWallpaper(0);
+    startWallpaper();
 }
 
 window.addEventListener("pointermove", event => {
     if (!wallpaper || window.innerWidth < 700) return;
 
-    const x = (event.clientX / window.innerWidth - 0.5) * -9;
-    const y = (event.clientY / window.innerHeight - 0.5) * -7;
+    const x = (event.clientX / window.innerWidth - .5) * -8;
+    const y = (event.clientY / window.innerHeight - .5) * -6;
 
     wallpaper.style.setProperty("--wall-x", `${x}px`);
     wallpaper.style.setProperty("--wall-y", `${y}px`);
@@ -216,8 +160,8 @@ socials.forEach(card => {
         const x = (event.clientX - rect.left) / rect.width;
         const y = (event.clientY - rect.top) / rect.height;
 
-        const rotateY = (x - 0.5) * 5;
-        const rotateX = (0.5 - y) * 5;
+        const rotateY = (x - .5) * 5;
+        const rotateX = (.5 - y) * 5;
 
         card.style.setProperty("--rx", `${rotateX}deg`);
         card.style.setProperty("--ry", `${rotateY}deg`);
@@ -226,7 +170,7 @@ socials.forEach(card => {
 
         socials.forEach(other => {
             if (other !== card) {
-                other.style.opacity = "0.48";
+                other.style.opacity = ".48";
             }
         });
     });
@@ -245,7 +189,7 @@ socials.forEach(card => {
     card.addEventListener("focus", () => {
         socials.forEach(other => {
             if (other !== card) {
-                other.style.opacity = "0.55";
+                other.style.opacity = ".55";
             }
         });
     });
@@ -268,38 +212,35 @@ if (wordmark) {
     });
 }
 
-function checkCounterValue() {
+function checkCounter() {
     if (!visitCount || !counterStatus) return;
 
-    const text = visitCount.textContent.trim().replace(/,/g, "");
-    const value = Number(text);
+    const value = Number(
+        visitCount.textContent.trim().replace(/,/g, "")
+    );
 
-    if (text && Number.isFinite(value) && value > 3000) {
+    if (Number.isFinite(value) && value >= 3000) {
         counterStatus.textContent = "LIVE";
         counterStatus.classList.add("live");
-
-        if (counterStatusTimer) {
-            clearTimeout(counterStatusTimer);
-        }
     }
 }
 
 if (visitCount && counterStatus) {
-    const counterObserver = new MutationObserver(checkCounterValue);
+    const observer = new MutationObserver(checkCounter);
 
-    counterObserver.observe(visitCount, {
+    observer.observe(visitCount, {
         childList: true,
         characterData: true,
         subtree: true
     });
 
-    checkCounterValue();
+    checkCounter();
 
-    counterStatusTimer = window.setTimeout(() => {
-        checkCounterValue();
+    window.setTimeout(() => {
+        checkCounter();
 
         if (!counterStatus.classList.contains("live")) {
             counterStatus.textContent = "UNAVAILABLE";
         }
-    }, 10000);
+    }, 12000);
 }
